@@ -170,6 +170,7 @@
                     'badge' => $childItemBadge,
                     'badgeColor' => $childItemBadgeColor,
                     'badgeTooltip' => $childItemBadgeTooltip,
+                    'childItems' => [],
                     'first' => $loop->first,
                     'grouped' => true,
                     'icon' => $childItemIcon,

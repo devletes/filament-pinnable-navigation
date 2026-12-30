@@ -9,6 +9,7 @@ use Devletes\FilamentPinnableNavigation\Tests\Fixtures\Filament\Pages\Navigation
 use Devletes\FilamentPinnableNavigation\Tests\Support\CreatesNavigationTestTables;
 use Devletes\FilamentPinnableNavigation\Tests\Support\FilamentNavigationTestPanelFactory;
 use Filament\Facades\Filament;
+use Filament\Navigation\NavigationItem;
 use Livewire\Livewire;
 use Workbench\App\Models\User;
 
@@ -169,3 +170,29 @@ it('renders the item button as a direct child of the sidebar item', function (bo
     'database' => true,
     'local storage' => false,
 ]);
+
+it('renders the parent and its children once when a child item is active', function (): void {
+    $user = User::query()->create([
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+    ]);
+
+    $panel = FilamentNavigationTestPanelFactory::make('admin-test')
+        ->userMenu(false)
+        ->databaseNotifications(false)
+        ->navigationItems([
+            NavigationItem::make('Parent')->group('Team')->icon('heroicon-o-home')->url('/parent'),
+            NavigationItem::make('Active child')->group('Team')->parentItem('Parent')->url('/child')->isActiveWhen(fn (): bool => true),
+            NavigationItem::make('Other child')->group('Team')->parentItem('Parent')->url('/other'),
+        ])
+        ->plugin(PinnableNavigationPlugin::make());
+    Filament::setCurrentPanel($panel);
+    $this->actingAs($user);
+
+    $sidebarHtml = Livewire::test(PinnableSidebar::class)->html();
+
+    expect(substr_count($sidebarHtml, 'fi-sidebar-sub-group-items'))->toBe(1)
+        ->and(substr_count($sidebarHtml, 'href="/child"'))->toBe(1)
+        ->and(substr_count($sidebarHtml, 'href="/other"'))->toBe(1);
+});
