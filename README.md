@@ -9,7 +9,7 @@ Allow users to dynamically pin sidebar navigation items to a pinned group.
 
 ## Requirements
 
-- PHP `^8.2`
+- PHP `^8.3`
 - Filament `^5.0`
 
 ## Installation
