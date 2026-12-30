@@ -1,6 +1,12 @@
-.fi-sidebar-item-row {
+.fi-sidebar-item.fi-sidebar-item-has-pin {
     position: relative;
-    width: 100%;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+}
+
+.fi-sidebar-item-has-pin > .fi-sidebar-pin-btn {
+    grid-area: 1 / 1 / 2 / 2;
 }
 
 .fi-sidebar-item-btn-with-pin {
@@ -30,7 +36,7 @@
     pointer-events: auto;
 }
 
-.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item > .fi-sidebar-item-row .fi-sidebar-pin-btn {
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item > .fi-sidebar-pin-btn {
     display: none;
 }
 

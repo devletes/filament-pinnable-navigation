@@ -136,3 +136,36 @@ it('renders only the cluster root in the main sidebar when cluster children exis
         ->not->toContain('Cluster Reports')
         ->not->toContain('Cluster Preferences');
 });
+
+it('renders the item button as a direct child of the sidebar item', function (bool $databaseEnabled): void {
+    config()->set('pinnable-navigation.database_enabled', $databaseEnabled);
+
+    $user = User::query()->create([
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+    ]);
+
+    $panel = FilamentNavigationTestPanelFactory::make('admin-test')
+        ->userMenu(false)
+        ->databaseNotifications(false)
+        ->plugin(PinnableNavigationPlugin::make());
+    Filament::setCurrentPanel($panel);
+    $this->actingAs($user);
+
+    $document = new DOMDocument;
+    @$document->loadHTML(Livewire::test(PinnableSidebar::class)->html());
+    $xpath = new DOMXPath($document);
+
+    $hasClass = fn (string $class): string => "contains(concat(' ', normalize-space(@class), ' '), ' {$class} ')";
+    $buttons = '//a['.$hasClass('fi-sidebar-item-btn').']';
+    $pins = '//li//button['.$hasClass('fi-sidebar-pin-btn').' and not(ancestor::div['.$hasClass('fi-sidebar-dropdown-item-row').'])]';
+
+    expect($xpath->query($buttons)->length)->toBeGreaterThan(0)
+        ->and($xpath->query($buttons.'[not(parent::li['.$hasClass('fi-sidebar-item').'])]')->length)->toBe(0)
+        ->and($xpath->query($pins)->length)->toBeGreaterThan(0)
+        ->and($xpath->query($pins.'[not(parent::li['.$hasClass('fi-sidebar-item-has-pin').'])]')->length)->toBe(0);
+})->with([
+    'database' => true,
+    'local storage' => false,
+]);
